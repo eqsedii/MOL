@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MoneyOdds League — Virtual Football</title>
+<meta name="description" content="MoneyOdds League: a new virtual football round every 3 minutes, with a provably fair engine.">
+<meta name="theme-color" content="#0A0E14">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img id="logo" src="/img/logo-nav.webp" alt="MoneyOdds League"></a>
+  <div class="grow"></div>
+  <button id="bal" class="chip" type="button">Log in</button>
+</header>
+<div id="demo" class="demo" hidden>DEMO MODE · play money only · no real cash is used</div>
+<main id="view" aria-live="polite"></main>
+<footer class="foot">
+  <p>18+ only. Gambling can be addictive — play responsibly. Set limits or take a break from your account menu.</p>
+  <p><a href="https://moneyoddspredictions.co.ke" rel="noopener">← Money Odds Predictions</a></p>
+</footer>
+<div id="slip" class="slip" hidden></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="play" class="on">⚽<span>Play</span></button>
+  <button data-tab="bets">🎫<span>My bets</span></button>
+  <button data-tab="table">📊<span>Table</span></button>
+  <button data-tab="results">🕒<span>Results</span></button>
+  <button data-tab="fair">🔒<span>Fair</span></button>
+</nav>
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

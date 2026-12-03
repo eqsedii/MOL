@@ -1,0 +1,14 @@
+{
+  "name": "mol-league",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MoneyOdds League - virtual football engine, API and web app (Cloudflare Workers + D1)",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "dev": "node scripts/local-server.mjs",
+    "dev:cf": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

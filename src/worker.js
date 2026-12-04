@@ -1,35 +1,41 @@
 import * as L from "../public/engine/league.js";
-import { TEAMS } from "../public/engine/teams.js";
+import * as M from "../public/engine/model.js";
+import { LEAGUES, leagueById } from "../public/engine/leagues.js";
 import { HttpError, cfg, nowSec, preflight, readJson, respond } from "./lib/core.js";
 import { login, publicUser, register, requireUser } from "./lib/auth.js";
-import { getRound, recentResults, roundView, standings, ensureSeason } from "./lib/rounds.js";
+import { ensureSeason, getRound, lastFinished, matchOdds, overview, recentResults, roundView, standings } from "./lib/rounds.js";
 import { listBets, placeBet, settleDue } from "./lib/bets.js";
+
+const league = (id) => { const lg = leagueById(id); if (!lg) throw new HttpError(404, "league", "Unknown league"); return lg; };
 
 async function route(request, env, url) {
   const now = nowSec(), c = cfg(env), p = url.pathname, m = request.method;
 
-  if (m === "GET" && p === "/api/health") return { ok: true, now, demo: c.demo };
+  if (m === "GET" && p === "/api/health") return { ok: true, now, demo: c.demo, rtp: c.rtp, limits: { min_stake_cents: c.minStake, max_stake_cents: c.maxStake, max_legs: c.maxLegs, max_payout_cents: c.maxPayout } };
 
-  if (m === "GET" && p === "/api/state") {
-    const cur = L.roundAt(now);
-    return {
-      now, demo: c.demo, teams: TEAMS.map((t) => ({ name: t.name, code: t.code })),
-      timing: { round: L.ROUND_SECONDS, bet: L.BET_SECONDS, play: L.PLAY_SECONDS },
-      limits: { min_stake_cents: c.minStake, max_stake_cents: c.maxStake, max_legs: c.maxLegs, max_payout_cents: c.maxPayout },
-      current: roundView(env, cur, now), next: roundView(env, cur + 1, now),
-    };
+  // ---- public league data ----
+  let r;
+  if (m === "GET" && (r = /^\/api\/league\/([a-z]+)\/overview$/.exec(p))) return overview(env, league(r[1]), now);
+  if (m === "GET" && (r = /^\/api\/league\/([a-z]+)\/round\/(\d+)$/.exec(p))) {
+    const lg = league(r[1]), idx = Number(r[2]), cur = L.idxAt(lg, now);
+    if (idx < 0 || idx > cur + c.slotsAhead) throw new HttpError(404, "no_round", "Unknown round");
+    return roundView(env, lg, idx, now);
   }
-  if (m === "GET" && p === "/api/table") return standings(env, now);
-  if (m === "GET" && p === "/api/results") return { rounds: await recentResults(env, now, Math.min(10, Number(url.searchParams.get("limit")) || 5)) };
-
-  const rm = /^\/api\/round\/(\d+)$/.exec(p);
-  if (m === "GET" && rm) {
-    const idx = Number(rm[1]), phase = L.phaseAt(idx, now);
-    if (idx < 0 || idx > L.roundAt(now) + 1) throw new HttpError(404, "no_round", "Unknown round");
-    if (phase !== "finished") { const v = roundView(env, idx, now); return { round_id: idx, phase, commit: v.commit, revealed: false }; }
-    const r = await getRound(env, idx, now);
-    return { round_id: idx, phase, revealed: true, season: r.season, week: r.week + 1, commit: r.commit_hash, seed: r.seed,
-      matches: r.matches.map(({ idx, home, away, hg, ag }) => ({ idx, home, away, hg, ag })) };
+  if (m === "GET" && (r = /^\/api\/league\/([a-z]+)\/match\/(\d+)\/(\d+)$/.exec(p))) {
+    const lg = league(r[1]), idx = Number(r[2]), mi = Number(r[3]), cur = L.idxAt(lg, now);
+    if (idx < 0 || idx > cur + c.slotsAhead || mi < 0 || mi >= L.MATCHES) throw new HttpError(404, "no_round", "Unknown match");
+    return { league: lg.id, round_id: idx, kickoff: L.kickoff(lg, idx), phase: L.phaseOf(lg, idx, now), ...matchOdds(env, lg, idx, mi) };
+  }
+  if (m === "GET" && (r = /^\/api\/league\/([a-z]+)\/table$/.exec(p))) return standings(env, league(r[1]), now);
+  if (m === "GET" && (r = /^\/api\/league\/([a-z]+)\/results$/.exec(p)))
+    return { rounds: await recentResults(env, league(r[1]), now, Math.min(12, Number(url.searchParams.get("limit")) || 6)) };
+  if (m === "GET" && p === "/api/recent") { // latest finished scores across leagues for the home-page ticker
+    const out = [];
+    for (const lg of LEAGUES) {
+      const last = lastFinished(lg, now), round = last >= 0 ? await getRound(env, lg, last, now) : null;
+      if (round) for (const x of round.matches.slice(0, 4)) out.push({ league: lg.id, home: x.home, away: x.away, hg: x.hg, ag: x.ag });
+    }
+    return { results: out };
   }
 
   if (m === "POST" && p === "/api/register") { if (!c.demo) throw new HttpError(403, "closed", "Registration is not open yet"); return register(env, await readJson(request)); }
@@ -74,19 +80,18 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
     if (request.method === "OPTIONS") return preflight(request, env);
-    try {
-      return respond(request, env, await route(request, env, url));
-    } catch (e) {
+    try { return respond(request, env, await route(request, env, url)); }
+    catch (e) {
       if (e instanceof HttpError) return respond(request, env, { error: e.code, message: e.message }, e.status);
-      console.error("unhandled", e && e.stack || e);
+      console.error("unhandled", (e && e.stack) || e);
       return respond(request, env, { error: "server", message: "Something went wrong" }, 500);
     }
   },
-  // Runs every minute: settle finished rounds, keep the season table complete, tidy old sessions.
+  // Every minute: settle finished rounds, keep every league's season table complete, tidy old sessions.
   async scheduled(event, env) {
     const now = nowSec();
     await settleDue(env, now);
-    await ensureSeason(env, L.roundInfo(L.roundAt(now)).season, now);
+    for (const lg of LEAGUES) await ensureSeason(env, lg, L.info(L.idxAt(lg, now)).season, now);
     if (new Date(now * 1000).getUTCMinutes() === 0) await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?1").bind(now).run();
   },
 };

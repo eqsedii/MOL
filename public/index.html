@@ -3,38 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MoneyOdds League — Virtual Football</title>
-<meta name="description" content="MoneyOdds League: a new virtual football round every 3 minutes, with a provably fair engine.">
-<meta name="theme-color" content="#0A0E14">
+<title>MoneyOdds League · Virtual football every 2 minutes</title>
+<meta name="description" content="Six virtual football leagues, 29 markets and a new kick-off every 2 minutes. Play with demo money.">
+<meta name="theme-color" content="#05070b">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/img/icon-192.png">
 <link rel="apple-touch-icon" href="/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/"><img id="logo" src="/img/logo-nav.webp" alt="MoneyOdds League"></a>
-  <div class="grow"></div>
-  <button id="bal" class="chip" type="button">Log in</button>
-</header>
-<div id="demo" class="demo" hidden>DEMO MODE · play money only · no real cash is used</div>
-<main id="view" aria-live="polite"></main>
-<footer class="foot">
-  <p>18+ only. Gambling can be addictive — play responsibly. Set limits or take a break from your account menu.</p>
-  <p><a href="https://moneyoddspredictions.co.ke" rel="noopener">← Money Odds Predictions</a></p>
-</footer>
-<div id="slip" class="slip" hidden></div>
-<nav class="tabs" id="tabs">
-  <button data-tab="play" class="on">⚽<span>Play</span></button>
-  <button data-tab="bets">🎫<span>My bets</span></button>
-  <button data-tab="table">📊<span>Table</span></button>
-  <button data-tab="results">🕒<span>Results</span></button>
-  <button data-tab="fair">🔒<span>Fair</span></button>
-</nav>
-<div id="toast" class="toast" hidden></div>
-<script type="module" src="/app.js"></script>
+<div id="hdr"></div>
+<section class="hero" id="hero">
+  <div class="hero-media">
+    <video id="hv" muted playsinline autoplay preload="auto" poster="/media/hero-poster.webp"><source src="/media/hero.mp4" type="video/mp4"></video>
+    <img id="he" src="/media/hero-end.webp" alt="MoneyOdds League" hidden>
+  </div>
+  <canvas id="dust"></canvas>
+  <div class="hero-copy">
+    <h1>Virtual football.<br><em>A new kick-off every 2 minutes.</em></h1>
+    <p>Six leagues, 29 markets and instant results. Pick your odds, watch the goals go in.</p>
+    <div class="hero-cta"><a class="btn" href="/league.html?l=english">⚽ Play now</a><a class="btn ghost" href="/how-to-play.html">How it works</a></div>
+  </div>
+</section>
+<div class="ticker" id="ticker" hidden></div>
+<section class="sec"><h2>Live leagues</h2><div class="grid" id="lgrid"></div></section>
+<section class="sec reveal"><h2>Why MoneyOdds League</h2><div class="grid g3">
+  <div class="feat"><div class="ic">⚡</div><b>Every 2 minutes</b><span>A fresh matchday kicks off in each league, all day.</span></div>
+  <div class="feat"><div class="ic">🎯</div><b>29 markets</b><span>1X2, GG/NG, correct score, half-time, handicaps and more.</span></div>
+  <div class="feat"><div class="ic">🏆</div><b>6 leagues</b><span>English, Spanish, Kenyan, Italian, World Cup and Champions.</span></div>
+  <div class="feat"><div class="ic">📺</div><b>Watch it live</b><span>Follow goals minute by minute with a live scoreboard.</span></div>
+  <div class="feat"><div class="ic">⏱️</div><b>Instant results</b><span>Many bets are decided before full time.</span></div>
+  <div class="feat"><div class="ic">🛡️</div><b>Play responsibly</b><span>Daily limits and breaks are one tap away.</span></div></div></section>
+<section class="sec reveal"><h2>How it works</h2><div class="steps">
+  <div><span><b>Pick a league and a kick-off time</b><br><span class="dim">Betting stays open until just before kick-off.</span></span></div>
+  <div><span><b>Tap the odds you like</b><br><span class="dim">Singles or combine matches into one slip.</span></span></div>
+  <div><span><b>Watch the match</b><br><span class="dim">Results land in about 100 seconds. Winnings are paid instantly.</span></span></div></div></section>
+<section class="sec reveal" id="cta"><div class="card" style="text-align:center;border-color:#f5a62366"><h2 style="margin:0 0 6px">Ready for kick-off?</h2><p class="dim" style="margin:0 0 14px">Create a free account in under a minute.</p><a class="btn" href="/login.html?mode=register">Create account</a></div></section>
+<div id="ftr"></div>
+<script type="module" src="/assets/js/home.js"></script>
 </body>
 </html>

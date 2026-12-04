@@ -5,11 +5,15 @@ export function cfg(env) {
   const n = (v, d) => (v === undefined || v === "" || Number.isNaN(Number(v)) ? d : Number(v));
   return {
     demo: String(env.DEMO_MODE ?? "true") !== "false",
-    margin: n(env.MARGIN, 0.08),
+    // Payout rate (RTP): share of stakes the game pays back on average. 0.85 = house keeps 15%.
+    // Guard rail: below 70% most favourites hit the 1.01 odds floor, so the shown prices stop being honest.
+    rtp: Math.min(0.98, Math.max(0.70, n(env.RTP, 0.85))),
+    get margin() { return 1 / this.rtp - 1; },
+    slotsAhead: 12,
     minStake: n(env.MIN_STAKE_CENTS, 1000),        // KES 10
     maxStake: n(env.MAX_STAKE_CENTS, 500000),      // KES 5,000
     maxPayout: n(env.MAX_PAYOUT_CENTS, 10000000),  // KES 100,000
-    maxLegs: n(env.MAX_LEGS, 10),
+    maxLegs: n(env.MAX_LEGS, 12),
     demoBalance: n(env.DEMO_BALANCE_CENTS, 100000),// KES 1,000 play money
   };
 }

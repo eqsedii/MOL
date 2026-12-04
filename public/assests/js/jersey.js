@@ -1,0 +1,2 @@
+export const jersey = (c1, c2, size = 26) =>
+  `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true"><path d="M11 3 2 8l3 6 4-2v17h14V12l4 2 3-6-9-5c-.8 2.4-2.7 3.4-5 3.4S11.8 5.400 11 3z" fill="${c1}" stroke="#0007" stroke-width="1"/><path d="M11 3c.8 2.4 2.7 3.4 5 3.4S20.200 5.400 21 3" fill="none" stroke="${c2}" stroke-width="2"/><path d="M2 8l3 6 4-2-.6-5zm28 0-3 6-4-2 .6-5z" fill="${c2}" opacity=".9"/><path d="M13 19h6" stroke="${c2}" stroke-width="2" opacity=".55"/></svg>`;

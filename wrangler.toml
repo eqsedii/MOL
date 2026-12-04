@@ -17,7 +17,7 @@ crons = ["* * * * *"]   # settle finished rounds every minute
 
 [vars]
 DEMO_MODE = "true"       # play money only. Do NOT set to "false" until licence + certification are complete.
-MARGIN = "0.08"          # 8% bookmaker margin -> ~92.6% payout rate
+RTP = "0.85"             # payout rate: 0.85 = players get back 85% of stakes on average, house keeps 15%
 ALLOWED_ORIGINS = "https://moneyoddspredictions.co.ke,https://www.moneyoddspredictions.co.ke"
 
 # Optional: serve on your own subdomain (the domain must be on the same Cloudflare account)

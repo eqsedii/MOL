@@ -1,43 +1,36 @@
 # MoneyOdds League (MOL)
 
-Virtual football: a new round every **3 minutes** (2 min betting + 1 min live), 20 fictional clubs,
-38-week seasons, a live table, and a **provably fair** engine. Runs on Cloudflare's free tier
-(Workers + D1). **Starts in DEMO mode: play money only.**
+Virtual football in the style of Odileague: **six leagues, a new kick-off every 2 minutes, 29 markets, live scoreboards and instant resulting.** Runs on Cloudflare's free tier (Workers + D1). **Demo mode: play money only.**
 
-## What's inside
+## Pages
+Home · League (matches) · Match (all markets) · Results · Standings · My bets · My account · Sign in · How to play · Responsible gambling · Terms · Privacy
+
+## Folders
 | Folder | What it is |
 |---|---|
-| `public/engine/` | The engine: SHA-256/HMAC RNG, Poisson match simulator, odds + margin. Runs on the server **and** in the player's browser (Fair tab). |
+| `public/engine/` | The engine: HMAC-SHA256 random stream, goal model, 29 markets, fixtures, clock. Runs on the server and in the browser. |
 | `src/` | Cloudflare Worker API: accounts, bets, wallet ledger, settlement, standings. |
-| `public/` | Mobile-first web app (installable PWA) using your logos and Money Odds colours. |
-| `migrations/` | D1 database schema. |
-| `test/` | 14 automated tests (engine maths, RTP, bets, settlement, limits). |
-| `docs/` | `FAIRNESS.md`, `LINKING.md`, `LAUNCH-CHECKLIST.md` |
+| `public/` | The website (HTML pages, `assets/` CSS + JS, `media/` hero video, `img/` logos). |
+| `migrations/` | D1 database schema (applied automatically on deploy). |
+| `test/` | 19 automated tests. They run on every deploy; a failing test stops the deploy. |
+| `docs/` | `CHANGES-v0.2.md`, `FAIRNESS.md`, `LINKING.md`, `LAUNCH-CHECKLIST.md` |
 
-## Verified here
-- Payout rate over 30,000 simulated matches per market: **92.5–92.6%** (theory 92.59%).
-- Full flow in a phone-sized browser: sign up, bet, settle, fairness check. No console errors.
-- Money safety: stakes/payouts are atomic and idempotent; concurrent bets cannot overspend.
-
-## NOT verified yet (no internet in my workspace)
-- The actual Cloudflare deploy and the GitHub Action. First run may need small fixes.
-
-## Deploy from your phone (GitHub Actions)
-1. Upload this folder's contents to your **MOL** repo (unzip, or use GitHub's "Add file → Upload files").
-2. Cloudflare dashboard → **My Profile → API Tokens → Create Token** → template *Edit Cloudflare Workers*, then add **D1: Edit**. Copy the token. Also copy your **Account ID** (Workers & Pages overview).
-3. In the MOL repo: **Settings → Secrets and variables → Actions → New secret**:
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `MASTER_SECRET` — a long random string (32+ chars). **Keep it private and backed up.** If you lose it, past rounds can't be re-verified.
-4. **Actions → Deploy MOL → Run workflow.** It runs the tests, creates the database, applies migrations and deploys.
-5. Your league appears at `https://mol-league.<your-subdomain>.workers.dev`. See `docs/LINKING.md` for `league.moneyoddspredictions.co.ke`.
-
-## Run locally (optional, on a computer)
-`npm test` · `npm run dev` → http://localhost:8787 (uses an in-memory database).
-
-## Free-tier notes
-- Workers Free allows ~100,000 API requests/day. The app polls lightly (about 5 requests per user per round), so roughly 100+ active players/day. Static files are free and unlimited.
-- Workers Free has a 10 ms CPU limit per request. PIN hashing (PBKDF2) may occasionally exceed it; if login errors appear, switch to Workers Paid ($5/month). You will want that before real money anyway.
+## Verified by tests
+- Every pick of every market (426 checked) matches simulated results within normal statistical noise.
+- Blended payout rate over simulated books: 85.1% at the 85% setting.
+- Bets, settlement, limits, self-exclusion, overspending and the ledger are tested against an independent simulation.
 
 ## Settings (`wrangler.toml`)
-`DEMO_MODE` (keep `true`) · `MARGIN` (0.08) · optional limits via env: `MIN_STAKE_CENTS`, `MAX_STAKE_CENTS`, `MAX_PAYOUT_CENTS`, `MAX_LEGS`, `DEMO_BALANCE_CENTS`.
+- `DEMO_MODE = "true"` keeps play money. Do not change until licence and certification are done.
+- `RTP = "0.85"` payout rate. Lower = bigger house edge, but prices get worse; the code floors it at 0.70.
+- Optional env: `MIN_STAKE_CENTS`, `MAX_STAKE_CENTS`, `MAX_PAYOUT_CENTS`, `MAX_LEGS`, `DEMO_BALANCE_CENTS`.
+- Licence line in the footer: edit `LICENCE_TEXT` in `public/assets/js/layout.js` once issued.
+
+## Deploy
+Push to `main` and the "Deploy MOL" GitHub Action tests, migrates and deploys. Secrets needed once: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `MASTER_SECRET` (keep a private backup of the last one).
+
+## Free-tier notes
+Workers Free allows about 100,000 requests/day for the whole Cloudflare account (shared with your main site). The league pages poll lightly (one request about every 45 s per player, plus bets). Static files are free and unlimited. Move to Workers Paid ($5/month) before launch.
+
+## Run locally (optional, on a computer)
+`npm test` · `npm run dev` then open http://localhost:8787
